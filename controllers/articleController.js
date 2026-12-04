@@ -3,7 +3,10 @@ const Article = require('../models/Article');
 // POST - Create a new article
 const createArticle = async (req, res, next) => {
   try {
-    const newArticle = await Article.create(req.body);
+    const newArticle = await Article.create({
+      ...req.body,
+    userId: req.userId,
+  });
     if (req.log) req.log.info({ articleId: newArticle._id }, 'New article created');
     res.status(201).json(newArticle);
   } catch (err) {
@@ -52,6 +55,18 @@ const updateArticle = async (req, res, next) => {
   }
 };
 
+// Inside deleteArticle
+// const article = await Article.findById(req.params.id);
+// if (!article) {
+//   return res.status(404).json({ error: 'Article not found' });
+// }
+// if (article.userId.toString() !== req.userId) {
+//   return res.status(403).json({ error: 'Forbidden: You can only delete your own articles' });
+// }
+
+// await article.deleteOne();
+// res.status(200).json({ message: 'Article deleted successfully' });
+
 // DELETE - Remove an article by ID
 const deleteArticle = async (req, res, next) => {
   try {
@@ -59,6 +74,9 @@ const deleteArticle = async (req, res, next) => {
     if (!deletedArticle) {
       return res.status(404).json({ message: 'Article not found' });
     }
+    if (article.userId.toString() !== req.userId) {
+  return res.status(403).json({ error: 'Forbidden: You can only delete your own articles' });
+}
     if (req.log) req.log.info({ articleId: deletedArticle._id }, 'Article deleted');
     res.status(200).json({ message: 'Article deleted successfully' });
   } catch (err) {
